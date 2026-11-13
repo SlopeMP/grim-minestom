@@ -7,7 +7,7 @@ GrimAPI and grim-internal 1.6.0.12
   https://github.com/GrimAnticheat/GrimAPI
   MIT; see GrimAPI-LICENSE.txt
 
-PacketEvents API and Netty common 2.14.1-20260926.204002-6
+PacketEvents API and Netty common 2.14.1-20261113.134302-23
   https://github.com/retrooper/packetevents
   GPL-3.0; see PacketEvents-LICENSE.txt
 

@@ -53,12 +53,12 @@ dependencies {
     common.configurations.getByName("runtimeOnly").dependencies.forEach { dependency ->
         add("runtimeOnly", dependency.copy())
     }
-    compileOnly("net.minestom:minestom:2026.09.12-26.2")
+    compileOnly("net.minestom:minestom:2026.10.07-26.2")
     // Includes upstream Adventure 5 compatibility required by this Minestom release.
-    add(embedded.name, "com.github.retrooper:packetevents-api:2.14.1-20260926.204002-6") {
-        version { strictly("2.14.1-20260926.204002-6") }
+    add(embedded.name, "com.github.retrooper:packetevents-api:2.14.1-20261113.134302-23") {
+        version { strictly("2.14.1-20261113.134302-23") }
     }
-    add(embedded.name, "com.github.retrooper:packetevents-netty-common:2.14.1-20260926.204002-6")
+    add(embedded.name, "com.github.retrooper:packetevents-netty-common:2.14.1-20261113.134302-23")
     implementation("com.google.guava:guava:33.7.1-jre")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.4.0")
     api("io.netty:netty-buffer:4.1.118.Final")

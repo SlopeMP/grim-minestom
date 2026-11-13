@@ -76,7 +76,7 @@ public class GrimPlayer extends Player {
     }
 
     @Override
-    public final void sendPackets(Collection<SendablePacket> packets) {
+    public final void sendPackets(Collection<? extends SendablePacket> packets) {
         for (SendablePacket packet : packets) sendPacket(packet);
     }
 }
