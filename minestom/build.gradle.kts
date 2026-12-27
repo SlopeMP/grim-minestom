@@ -53,17 +53,23 @@ dependencies {
     common.configurations.getByName("runtimeOnly").dependencies.forEach { dependency ->
         add("runtimeOnly", dependency.copy())
     }
-    compileOnly("net.minestom:minestom:2026.10.07-26.2")
-    // Includes upstream Adventure 5 compatibility required by this Minestom release.
-    add(embedded.name, "com.github.retrooper:packetevents-api:2.14.1-20261113.134302-23") {
-        version { strictly("2.14.1-20261113.134302-23") }
-    }
-    add(embedded.name, "com.github.retrooper:packetevents-netty-common:2.14.1-20261113.134302-23")
+    compileOnly("net.minestom:minestom:2026.12.17a-26.4.1")
+    // Same PacketEvents build as the engine is compiled against.
+    add(embedded.name, libs.packetevents.api)
+    add(embedded.name, libs.packetevents.netty.common)
     implementation("com.google.guava:guava:33.7.1-jre")
     runtimeOnly("org.xerial:sqlite-jdbc:3.53.4.0")
     api("io.netty:netty-buffer:4.1.118.Final")
     implementation("io.netty:netty-transport:4.1.118.Final")
+
+    testImplementation("net.minestom:minestom:2026.12.17a-26.4.1")
+    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.mockito:mockito-core:5.25.0")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
+
+configurations.testImplementation { extendsFrom(embedded) }
+tasks.test { useJUnitPlatform() }
 
 base.archivesName.set("grim-minestom")
 shadow { addShadowVariantIntoJavaComponent = false }

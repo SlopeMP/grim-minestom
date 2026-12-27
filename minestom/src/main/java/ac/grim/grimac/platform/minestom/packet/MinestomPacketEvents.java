@@ -1,9 +1,8 @@
 package ac.grim.grimac.platform.minestom.packet;
 
 import com.github.retrooper.packetevents.PacketEventsAPI;
-import com.github.retrooper.packetevents.event.EventManager;
-import com.github.retrooper.packetevents.event.ProtocolPacketEvent;
 import com.github.retrooper.packetevents.injector.ChannelInjector;
+import com.github.retrooper.packetevents.manager.ClientVersionInternalListener;
 import com.github.retrooper.packetevents.manager.player.PlayerManager;
 import com.github.retrooper.packetevents.manager.protocol.ProtocolManager;
 import com.github.retrooper.packetevents.manager.server.ServerManager;
@@ -20,7 +19,6 @@ import net.minestom.server.MinecraftServer;
 import net.minestom.server.entity.Player;
 
 public final class MinestomPacketEvents extends PacketEventsAPI<MinestomTransport> {
-    private final MinestomEventManager events = new MinestomEventManager();
     private final MinestomTransport transport = new MinestomTransport(this);
     private final ServerVersion version = ServerVersion.getById(MinecraftServer.PROTOCOL_VERSION);
     private boolean loaded, initialized, terminated;
@@ -113,12 +111,10 @@ public final class MinestomPacketEvents extends PacketEventsAPI<MinestomTranspor
             };
 
     @Override
-    public EventManager getEventManager() {
-        return events;
-    }
-
-    void callPreTranslationEvent(ProtocolPacketEvent event, Runnable afterListener) {
-        events.callPreTranslationEvent(event, afterListener);
+    protected void registerInternalListener() {
+        super.registerInternalListener();
+        // Client-versioned listeners have their own connection states to keep up to date.
+        getEventManager().registerListener(new ClientVersionInternalListener());
     }
 
     @Override

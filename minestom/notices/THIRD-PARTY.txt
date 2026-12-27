@@ -3,12 +3,12 @@ The repository root LICENSE is included as META-INF/LICENSE.
 
 Bundled third-party components:
 
-GrimAPI and grim-internal 1.6.0.12
+GrimAPI and grim-internal 1.7.0.0
   https://github.com/GrimAnticheat/GrimAPI
   MIT; see GrimAPI-LICENSE.txt
 
-PacketEvents API and Netty common 2.14.1-20261113.134302-23
-  https://github.com/retrooper/packetevents
+PacketEvents API and Netty common 2.15.2+15c3cc2-SNAPSHOT
+  https://github.com/GrimAnticheat/packetevents (fork of https://github.com/retrooper/packetevents)
   GPL-3.0; see PacketEvents-LICENSE.txt
 
 Configuralize 1.4.1 (slim)

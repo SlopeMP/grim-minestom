@@ -1,6 +1,6 @@
 # Grim for Minestom
 
-Embed Grim's anticheat in a Minestom project using **Java 25** and **Minestom `2026.10.07-26.2`**.
+Embed Grim's anticheat in a Minestom project using **Java 25** and **Minestom `2026.12.17a-26.4.1`**.
 
 ## Dependencies
 
@@ -13,7 +13,7 @@ repositories {
 
 dependencies {
     implementation("net.aechronis:grim-minestom:<version>")
-    implementation("net.minestom:minestom:2026.10.07-26.2")
+    implementation("net.minestom:minestom:2026.12.17a-26.4.1")
 }
 ```
 

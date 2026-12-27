@@ -3,10 +3,7 @@ package ac.grim.grimac.platform.minestom.packet;
 import ac.grim.grimac.minestom.GrimPlayer;
 import ac.grim.grimac.minestom.PacketTransport;
 
-import com.github.retrooper.packetevents.event.PacketSendEvent;
-import com.github.retrooper.packetevents.event.ProtocolPacketEvent;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
-import com.github.retrooper.packetevents.util.EventCreationUtil;
 import com.github.retrooper.packetevents.util.PacketEventsImplHelper;
 
 import io.netty.buffer.ByteBuf;
@@ -16,6 +13,8 @@ import net.minestom.server.event.player.PlayerPacketOutEvent;
 import net.minestom.server.network.packet.client.ClientPacket;
 import net.minestom.server.network.packet.server.BufferedPacket;
 import net.minestom.server.network.player.PlayerSocketConnection;
+
+import java.util.List;
 
 /** Checks raw packets supplied by an in-process protocol translator. */
 final class TranslatedMinestomConnection extends MinestomConnection
@@ -103,15 +102,13 @@ final class TranslatedMinestomConnection extends MinestomConnection
         user.setDecoderState(ConnectionState.valueOf(nativeConnection.getClientState().name()));
         try {
             if (beforeTranslation) {
-                ProtocolPacketEvent event;
-                int start = packet.readerIndex();
                 clientEncoding = true;
                 try {
-                    event = EventCreationUtil.createReceiveEvent(this, user, player, packet, false);
+                    PacketEventsImplHelper.handleServerBoundPacket(
+                            this, user, player, packet, false);
                 } finally {
                     clientEncoding = false;
                 }
-                dispatchPreTranslation(event, packet, start);
             } else {
                 PacketEventsImplHelper.handleServerBoundPacket(this, user, player, packet, true);
             }
@@ -129,42 +126,15 @@ final class TranslatedMinestomConnection extends MinestomConnection
     private Runnable handleSend(ByteBuf packet) {
         user.setEncoderState(ConnectionState.valueOf(nativeConnection.getServerState().name()));
         try {
-            int start = packet.readerIndex();
-            PacketSendEvent pre =
-                    EventCreationUtil.createSendEvent(this, user, player, packet, true);
-            dispatchPreTranslation(pre, packet, start);
+            // The transport has no outgoing stage after translation, so client-versioned listeners
+            // read the native packet too.
+            List<Runnable> tasks = sendListeners(packet);
             if (!packet.isReadable()) return null;
-            PacketSendEvent event =
-                    PacketEventsImplHelper.handleClientBoundPacket(
-                            this, user, player, packet, true);
-            return () ->
-                    run(
-                            () -> {
-                                if (pre.hasTasksAfterSend())
-                                    pre.getTasksAfterSend().forEach(Runnable::run);
-                                if (event != null && event.hasTasksAfterSend())
-                                    event.getTasksAfterSend().forEach(Runnable::run);
-                            });
+            return () -> run(() -> tasks.forEach(Runnable::run));
         } catch (Exception error) {
             fail(error);
             packet.clear();
             return null;
         }
-    }
-
-    private void dispatchPreTranslation(ProtocolPacketEvent event, ByteBuf packet, int start) {
-        int body = packet.readerIndex();
-        api.callPreTranslationEvent(event, () -> packet.readerIndex(body));
-        if (event.isCancelled()) {
-            packet.clear();
-        } else if (event.getLastUsedWrapper() != null) {
-            packet.clear();
-            var wrapper = event.getLastUsedWrapper();
-            wrapper.writeVarInt(event.getPacketId());
-            wrapper.write();
-        } else {
-            packet.readerIndex(start);
-        }
-        if (event.hasPostTasks()) event.getPostTasks().forEach(Runnable::run);
     }
 }

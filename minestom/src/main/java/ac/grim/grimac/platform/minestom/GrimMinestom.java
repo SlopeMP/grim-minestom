@@ -26,6 +26,7 @@ import net.minestom.server.command.builder.Command;
 import net.minestom.server.entity.Player;
 import net.minestom.server.entity.PlayerHand;
 import net.minestom.server.instance.Instance;
+import net.minestom.server.property.ServerProperties;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -101,7 +102,7 @@ public final class GrimMinestom implements PlatformLoader, AutoCloseable {
             new ConcurrentHashMap<>();
     private final GrimPlugin plugin;
     private GrimAPI engine;
-    private volatile double tps = net.minestom.server.ServerFlag.SERVER_TICKS_PER_SECOND;
+    private volatile double tps = ServerProperties.SERVER_TICKS_PER_SECOND.get();
     private boolean started, closed;
 
     private GrimMinestom(Builder options) {
@@ -129,8 +130,8 @@ public final class GrimMinestom implements PlatformLoader, AutoCloseable {
         if (started || closed)
             throw new IllegalStateException("This Grim runtime has already been started or closed");
         MinestomSupport.requireInstalled();
-        if (MinecraftServer.PROTOCOL_VERSION != 776)
-            throw new IllegalStateException("This adapter targets Minestom 26.2 (protocol 776)");
+        if (MinecraftServer.PROTOCOL_VERSION != 779)
+            throw new IllegalStateException("This adapter targets Minestom 26.4.1 (protocol 779)");
         if (!USED.compareAndSet(false, true))
             throw new IllegalStateException(
                     "Full Grim replacement requires a fresh classloader; use api().reloadAsync()"
@@ -158,8 +159,7 @@ public final class GrimMinestom implements PlatformLoader, AutoCloseable {
                                 long now = System.nanoTime();
                                 tps =
                                         Math.min(
-                                                net.minestom.server.ServerFlag
-                                                        .SERVER_TICKS_PER_SECOND,
+                                                ServerProperties.SERVER_TICKS_PER_SECOND.get(),
                                                 20_000_000_000.0 / Math.max(1, now - lastTick[0]));
                                 lastTick[0] = now;
                                 scheduler.retireRemovedEntities();

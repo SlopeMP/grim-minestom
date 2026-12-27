@@ -1,7 +1,6 @@
 package ac.grim.grimac.minestom;
 
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
 import net.minestom.server.ServerProcess;
 import net.minestom.server.entity.Player;
 import net.minestom.server.event.EventListener;
@@ -15,6 +14,7 @@ import net.minestom.server.network.packet.client.ClientPacket;
 import net.minestom.server.network.packet.client.common.ClientCookieResponsePacket;
 import net.minestom.server.network.packet.client.common.ClientKeepAlivePacket;
 import net.minestom.server.network.packet.client.common.ClientPingRequestPacket;
+import net.minestom.server.property.ServerProperties;
 
 /** Ordinary Minestom extension setup. Keep this library in the host's classloader. */
 public final class MinestomSupport {
@@ -23,10 +23,10 @@ public final class MinestomSupport {
 
     private MinestomSupport() {}
 
-    /** Call before initializing Minestom (or loading ServerFlag). */
+    /** Call before initializing Minestom (or loading ServerProperties). */
     public static void prepare() {
         System.setProperty("minestom.viewable-packet", "false");
-        // Do not read ServerFlag here: that would freeze every other Minestom setting before
+        // Do not read ServerProperties here: that would freeze every other Minestom setting before
         // the host finishes configuring it. install() validates the value after native init.
     }
 
@@ -37,7 +37,7 @@ public final class MinestomSupport {
 
     /** Custom providers must create GrimPlayer instances or subclasses. */
     public static synchronized void install(PlayerProvider provider) {
-        if (ServerFlag.VIEWABLE_PACKET)
+        if (ServerProperties.VIEWABLE_PACKET.get())
             throw new IllegalStateException(
                     "Call MinestomSupport.prepare() before Minestom initializes");
         ServerProcess process = MinecraftServer.process();
@@ -126,7 +126,7 @@ public final class MinestomSupport {
     public static synchronized void requireInstalled() {
         if (installed == null
                 || installed != MinecraftServer.process()
-                || ServerFlag.VIEWABLE_PACKET)
+                || ServerProperties.VIEWABLE_PACKET.get())
             throw new IllegalStateException("Install MinestomSupport before starting Grim");
     }
 }

@@ -2,16 +2,13 @@ package ac.grim.grimac.platform.minestom.packet;
 
 import ac.grim.grimac.minestom.GrimPlayer;
 
-import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.netty.buffer.ByteBufHelper;
 import com.github.retrooper.packetevents.protocol.ConnectionState;
-import com.github.retrooper.packetevents.util.PacketEventsImplHelper;
 
 import io.netty.buffer.ByteBuf;
 import io.netty.buffer.Unpooled;
 
 import net.minestom.server.MinecraftServer;
-import net.minestom.server.ServerFlag;
 import net.minestom.server.adventure.MinestomAdventure;
 import net.minestom.server.event.EventDispatcher;
 import net.minestom.server.event.player.PlayerPacketOutEvent;
@@ -24,6 +21,7 @@ import net.minestom.server.network.packet.server.BufferedPacket;
 import net.minestom.server.network.packet.server.ServerPacket;
 import net.minestom.server.network.packet.server.configuration.FinishConfigurationPacket;
 import net.minestom.server.network.player.PlayerSocketConnection;
+import net.minestom.server.property.ServerProperties;
 
 import java.io.ByteArrayOutputStream;
 import java.util.Arrays;
@@ -76,7 +74,7 @@ final class NativeMinestomConnection extends MinestomConnection {
                             user.getDecoderState().name());
             byte[] before = serialize(PacketVanilla.CLIENT_PACKET_PARSER, state, original);
             packet = Unpooled.buffer(before.length).writeBytes(before);
-            PacketEventsImplHelper.handleServerBoundPacket(this, user, player, packet, true);
+            receiveListeners(packet);
             if (!packet.isReadable()) return null;
             if (Arrays.equals(before, bytes(packet))) return original;
             int id = ByteBufHelper.readVarInt(packet);
@@ -106,7 +104,7 @@ final class NativeMinestomConnection extends MinestomConnection {
             ServerPacket packet = nativeEvent.getPacket();
             var state = nativeConnection.getServerState();
             user.setEncoderState(ConnectionState.valueOf(state.name()));
-            if (ServerFlag.AUTOMATIC_COMPONENT_TRANSLATION
+            if (ServerProperties.AUTOMATIC_COMPONENT_TRANSLATION.get()
                     && packet instanceof ServerPacket.ComponentHolding components) {
                 packet =
                         components.copyWithOperator(
@@ -181,16 +179,10 @@ final class NativeMinestomConnection extends MinestomConnection {
     private boolean encode(byte[] original, boolean silent) throws Exception {
         ByteBuf packet = Unpooled.buffer(original.length).writeBytes(original);
         try {
-            PacketSendEvent event =
-                    silent
-                            ? null
-                            : PacketEventsImplHelper.handleClientBoundPacket(
-                                    this, user, player, packet, true);
+            List<Runnable> tasks = silent ? List.of() : sendListeners(packet);
             if (!packet.isReadable()) return false;
             output.writeBytes(frame(bytes(packet), MinecraftServer.getCompressionThreshold() > 0));
-            if (event != null && event.hasTasksAfterSend()) {
-                for (Runnable task : event.getTasksAfterSend()) task.run();
-            }
+            for (Runnable task : tasks) task.run();
             return true;
         } finally {
             packet.release();
@@ -240,8 +232,7 @@ final class NativeMinestomConnection extends MinestomConnection {
             var state =
                     net.minestom.server.network.ConnectionState.valueOf(
                             user.getDecoderState().name());
-            if (!silent)
-                PacketEventsImplHelper.handleServerBoundPacket(this, user, player, packet, true);
+            if (!silent) receiveListeners(packet);
             if (!packet.isReadable()) return;
             int id = ByteBufHelper.readVarInt(packet);
             byte[] body = bytes(packet);
