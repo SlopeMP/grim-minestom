@@ -80,6 +80,8 @@ val bundledJar = tasks.named<ShadowJar>("shadowJar") {
     filesMatching("META-INF/services/**") { duplicatesStrategy = DuplicatesStrategy.INCLUDE }
     mergeServiceFiles()
     exclude("META-INF/*.SF", "META-INF/*.DSA", "META-INF/*.RSA", "module-info.class", "META-INF/versions/**/module-info.class")
+    // PacketEvents carries a stand-in for an Adventure class that Minestom already provides.
+    exclude("net/kyori/**", "META-INF/services/net.kyori.*")
     from(rootProject.file("LICENSE")) { into("META-INF") }
     from(layout.projectDirectory.dir("notices")) { into("META-INF/licenses") }
 }
