@@ -4,8 +4,7 @@ import ac.grim.grimac.platform.api.sender.Sender;
 import ac.grim.grimac.platform.fabric.AbstractFabricPlatformServer;
 import ac.grim.grimac.platform.fabric.GrimACFabricOfficialLoaderPlugin;
 import ac.grim.grimac.platform.fabric.utils.message.IFabricMessageUtil;
-import me.lucko.fabric.api.permissions.v0.Permissions;
-import net.fabricmc.fabric.api.util.TriState;
+import com.github.retrooper.packetevents.util.adventure.AdventureSerializer;
 import net.kyori.adventure.text.Component;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.CommandSource;
@@ -48,7 +47,7 @@ public class FabricOfficialSenderFactory extends AbstractFabricSenderFactory<Com
 
     @Override
     public void sendMessage(CommandSourceStack source, String message) {
-        fabricMessageUtils.sendMessage((Sender) (Object) source, fabricMessageUtils.textLiteral(message), false);
+        sendMessage(source, AdventureSerializer.serializer().fromLegacy(message));
     }
 
     @Override
@@ -60,13 +59,12 @@ public class FabricOfficialSenderFactory extends AbstractFabricSenderFactory<Com
 
     @Override
     protected @Nullable Boolean queryPermissionValue(CommandSourceStack source, String node) {
-        TriState value = Permissions.getPermissionValue(source, node);
-        return value == TriState.DEFAULT ? null : value.get();
+        return GrimACFabricOfficialLoaderPlugin.LOADER.getPermissionChecker().getPermissionValue(source, node);
     }
 
     @Override
     protected boolean queryPermission(CommandSourceStack source, String node, boolean defaultIfUnset) {
-        return Permissions.check(source, node, defaultIfUnset);
+        return GrimACFabricOfficialLoaderPlugin.LOADER.getPermissionChecker().check(source, node, defaultIfUnset);
     }
 
     @Override

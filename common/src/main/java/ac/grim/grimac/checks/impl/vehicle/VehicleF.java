@@ -12,7 +12,7 @@ import com.github.retrooper.packetevents.protocol.packettype.PacketType;
 import com.github.retrooper.packetevents.protocol.player.ClientVersion;
 import com.github.retrooper.packetevents.wrapper.play.client.WrapperPlayClientSteerBoat;
 
-@CheckData(name = "VehicleF", stableKey = "grim.vehicle.boat_input_mismatch", experimental = true, description = "Sent incorrect boat paddle states")
+@CheckData(name = "VehicleF", stableKey = "grim.vehicle.boat_input_mismatch", description = "Sent incorrect boat paddle states")
 public class VehicleF extends Check implements PacketReceiveListener {
     private static final Verbose V =
             Verbose.of("sent=({bool}, {bool}), expected=({bool}, {bool})");
@@ -39,7 +39,7 @@ public class VehicleF extends Check implements PacketReceiveListener {
             boolean expectedLeft;
             boolean expectedRight;
 
-            if (player.supportsEndTick()) {
+            if (player.supportsEndTickPreVia()) {
                 KnownInput input = player.packetStateData.knownInput;
                 expectedLeft = input.forward() || !input.left() && input.right();
                 expectedRight = input.forward() || input.left() && !input.right();
