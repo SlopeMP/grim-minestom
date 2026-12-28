@@ -42,7 +42,7 @@ jobs:
                   echo "Selected Minestom version: $version"
             - name: Build local Maven publication
               run: >-
-                  ./gradlew -PminestomOnly=true -PmavenLocalOverride=false
+                  ./gradlew --no-configuration-cache -PminestomOnly=true -PmavenLocalOverride=false
                   "-PminestomVersion=$RELEASE_VERSION"
                   :minestom:publishAllPublicationsToLocalBuildRepository
                   -PunsignedLocalPublication=true
@@ -89,5 +89,5 @@ jobs:
                   # Failed publication attempts keep their tag and the next run advances the number.
                   gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" \
                       -f "ref=refs/tags/$RELEASE_VERSION" -f "sha=$GITHUB_SHA" --silent
-                  ./gradlew -PminestomOnly=true -PmavenLocalOverride=false \
+                  ./gradlew --no-configuration-cache -PminestomOnly=true -PmavenLocalOverride=false \
                       "-PminestomVersion=$RELEASE_VERSION" :minestom:publishAndReleaseToMavenCentral
