@@ -66,6 +66,7 @@ public class PlayerDataManager {
 
     public boolean shouldCheck(@NotNull User user) {
         if (isExemptUser(user)) return false;
+        if (user.getName() != null && user.getName().startsWith(".")) return false;
         if (!ChannelHelper.isOpen(user.getChannel())) return false;
 
         if (user.getUUID() != null) {

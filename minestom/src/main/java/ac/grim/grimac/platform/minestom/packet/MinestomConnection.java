@@ -39,11 +39,12 @@ abstract class MinestomConnection {
                 new User(
                         this,
                         ConnectionState.CONFIGURATION,
-                        ClientVersion.getById(connection.getProtocolVersion()),
+                        ClientVersion.getById(connection.clientProtocol()),
                         new UserProfile(player.getUuid(), player.getUsername())) {
                     @Override
                     public ClientVersion getPacketVersion() {
-                        return clientEncoding ? getClientVersion() : super.getPacketVersion();
+                        // ViaProxy translates both directions outside this adapter.
+                        return ClientVersion.getById(connection.getProtocolVersion());
                     }
                 };
     }

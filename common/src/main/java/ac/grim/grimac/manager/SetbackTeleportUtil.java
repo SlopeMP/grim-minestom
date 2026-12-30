@@ -99,21 +99,21 @@ public class SetbackTeleportUtil extends GrimProcessor implements PostPrediction
     }
 
     public void executeForceResync() {
-        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim)
+        if (player.gamemode == GameMode.SPECTATOR || player.checksDisabled())
             return; // We don't care about spectators, they don't flag
         if (lastKnownGoodPosition == null) return; // Player hasn't spawned yet
         blockMovementsUntilResync(true, true);
     }
 
     public void executeNonSimulatingForceResync() {
-        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim)
+        if (player.gamemode == GameMode.SPECTATOR || player.checksDisabled())
             return; // We don't care about spectators, they don't flag
         if (lastKnownGoodPosition == null) return; // Player hasn't spawned yet
         blockMovementsUntilResync(false, true);
     }
 
     public void executeNonSimulatingSetback() {
-        if (player.gamemode == GameMode.SPECTATOR || player.disableGrim)
+        if (player.gamemode == GameMode.SPECTATOR || player.checksDisabled())
             return; // We don't care about spectators, they don't flag
         if (lastKnownGoodPosition == null) return; // Player hasn't spawned yet
         blockMovementsUntilResync(false, false);
@@ -130,7 +130,7 @@ public class SetbackTeleportUtil extends GrimProcessor implements PostPrediction
         // Player hasn't spawned yet
         if (lastKnownGoodPosition == null) return true;
         // Setbacks aren't allowed
-        if (player.disableGrim) return true;
+        if (player.checksDisabled()) return true;
         // Player has permission to cheat, permission not given to OP by default.
         return player.platformPlayer != null && player.noSetbackPermission;
     }
@@ -443,7 +443,7 @@ public class SetbackTeleportUtil extends GrimProcessor implements PostPrediction
         Column column = player.compensatedWorld.getChunk(GrimMath.floor(player.x) >> 4, GrimMath.floor(player.z) >> 4);
 
         // If true, the player is in an unloaded chunk
-        return !player.disableGrim && (column == null || column.transaction() >= player.lastTransactionReceived.get() ||
+        return !player.checksDisabled() && (column == null || column.transaction() >= player.lastTransactionReceived.get() ||
                 // The player hasn't loaded past the DOWNLOADING TERRAIN screen
                 !player.getSetbackTeleportUtil().hasAcceptedSpawnTeleport);
     }

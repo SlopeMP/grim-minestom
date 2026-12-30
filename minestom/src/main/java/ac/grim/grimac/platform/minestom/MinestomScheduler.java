@@ -3,6 +3,9 @@ package ac.grim.grimac.platform.minestom;
 import ac.grim.grimac.api.plugin.GrimPlugin;
 import ac.grim.grimac.minestom.CallbackSlot;
 import ac.grim.grimac.platform.api.entity.GrimEntity;
+import ac.grim.grimac.platform.api.player.PlatformPlayer;
+import com.github.retrooper.packetevents.PacketEvents;
+import com.github.retrooper.packetevents.netty.channel.ChannelHelper;
 import ac.grim.grimac.platform.api.scheduler.*;
 import ac.grim.grimac.platform.api.world.PlatformWorld;
 import ac.grim.grimac.utils.math.Location;
@@ -24,6 +27,19 @@ final class MinestomScheduler implements PlatformScheduler, AutoCloseable {
     private final Set<Handle> tasks = ConcurrentHashMap.newKeySet();
     private final ReentrantReadWriteLock callbacks = new ReentrantReadWriteLock(true);
     private volatile boolean closing;
+    private final PacketLoopScheduler packetLoop = new BasicPacketLoopScheduler() {
+        @Override
+        protected void injectIntoPacketLoop(PlatformPlayer player, PacketLoopTaskHandle handle) {
+            var user = PacketEvents.getAPI().getPlayerManager().getUser(((MinestomPlayer) player).player);
+            if (user == null) handle.cancel();
+            else ChannelHelper.runInEventLoop(user.getChannel(), handle);
+        }
+    };
+
+    @Override
+    public PacketLoopScheduler getPacketLoopScheduler() {
+        return packetLoop;
+    }
 
     MinestomScheduler() {
         executor.setRemoveOnCancelPolicy(true);

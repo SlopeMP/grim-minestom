@@ -32,8 +32,6 @@ import ac.grim.grimac.platform.api.player.PlatformPlayerFactory;
 import ac.grim.grimac.platform.api.scheduler.PlatformScheduler;
 import ac.grim.grimac.platform.api.sender.SenderFactory;
 import ac.grim.grimac.utils.anticheat.PlayerDataManager;
-import ac.grim.grimac.utils.common.arguments.CommonGrimArguments;
-import ac.grim.grimac.utils.reflection.ReflectionUtils;
 import lombok.Getter;
 import org.jetbrains.annotations.NotNull;
 
@@ -41,7 +39,8 @@ import org.jetbrains.annotations.NotNull;
 public final class GrimAPI {
     public static final GrimAPI INSTANCE = new GrimAPI();
 
-    private final Platform platform = detectPlatform();
+    // The Skript compatibility layer also contains org.bukkit.Bukkit. The runtime is always Minestom.
+    private final Platform platform = Platform.MINESTOM;
     private final BaseConfigManager configManager;
     private final AlertManagerImpl alertManager;
     private final SpectateManager spectateManager;
@@ -69,17 +68,6 @@ public final class GrimAPI {
         this.extensionManager = new GrimExtensionManager();
         this.eventBus = new OptimizedEventBus(extensionManager);
         this.externalAPI = new GrimExternalAPI(this);
-    }
-
-    // the order matters
-    private static Platform detectPlatform() {
-        Platform override = CommonGrimArguments.PLATFORM_OVERRIDE.value();
-        if (override != null) return override;
-        if (ReflectionUtils.hasClass("io.papermc.paper.threadedregions.RegionizedServer")) return Platform.FOLIA;
-        if (ReflectionUtils.hasClass("org.bukkit.Bukkit")) return Platform.BUKKIT;
-        if (ReflectionUtils.hasClass("net.fabricmc.loader.api.FabricLoader")) return Platform.FABRIC;
-        if (ReflectionUtils.hasClass("net.minestom.server.MinecraftServer")) return Platform.MINESTOM;
-        throw new IllegalStateException("Unknown platform!");
     }
 
     public void load(PlatformLoader platformLoader, Initable... platformSpecificInitables) {

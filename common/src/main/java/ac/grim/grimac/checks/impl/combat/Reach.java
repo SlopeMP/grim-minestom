@@ -78,12 +78,12 @@ public class Reach extends Check implements PacketReceiveListener {
 
     @Override
     public void onPacketReceive(final PacketReceiveEvent event) {
-        if (!player.disableGrim && event.getPacketType() == PacketType.Play.Client.ATTACK) {
+        if (!player.checksDisabled() && event.getPacketType() == PacketType.Play.Client.ATTACK) {
             WrapperPlayClientAttack packet = new WrapperPlayClientAttack(event);
             onInteract(event, packet.getEntityId(), InteractionHand.MAIN_HAND);
         }
 
-        if (!player.disableGrim && event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
+        if (!player.checksDisabled() && event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY) {
             WrapperPlayClientInteractEntity packet = new WrapperPlayClientInteractEntity(event);
             onInteract(event, packet.getEntityId(), packet.getAction() == WrapperPlayClientInteractEntity.InteractAction.ATTACK ? InteractionHand.MAIN_HAND : packet.getHand());
         }
@@ -271,11 +271,11 @@ public class Reach extends Check implements PacketReceiveListener {
         if (!isPrediction) {
             // 1.7 players do not have any of these issues! They are always on the latest look vector
             if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_8)) {
-                possibleLookDirs.add(ReachUtils.getLook(player, player.lastYaw, player.pitch));
+                possibleLookDirs.add(ReachUtils.getLook(player, player.lastTickYaw, player.pitch));
 
                 // 1.9+ players could be a tick behind because we don't get skipped ticks
                 if (player.getClientVersion().isNewerThanOrEquals(ClientVersion.V_1_9)) {
-                    possibleLookDirs.add(ReachUtils.getLook(player, player.lastYaw, player.lastPitch));
+                    possibleLookDirs.add(ReachUtils.getLook(player, player.lastTickYaw, player.lastTickPitch));
                 }
             }
         }

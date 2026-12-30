@@ -108,7 +108,7 @@ public class Check extends GrimProcessor implements AbstractCheck {
 
     public boolean shouldModifyPackets() {
         return isEnabled
-                && !player.disableGrim
+                && !player.checksDisabled()
                 && !player.noModifyPacketPermission
                 && !noModifyPacketPermission
                 && !exemptPermission;
@@ -161,7 +161,7 @@ public class Check extends GrimProcessor implements AbstractCheck {
     }
 
     private boolean recordFlag(@NotNull Supplier<String> verbose) {
-        if (player.disableGrim || (this.isExperimental() && !player.isExperimentalChecks()) || exemptPermission)
+        if (player.checksDisabled() || (this.isExperimental() && !player.isExperimentalChecks()) || exemptPermission)
             return false; // Avoid calling event if disabled
 
         if (FLAG_CHANNEL.fire(player, this, verbose)) return false;
@@ -176,7 +176,7 @@ public class Check extends GrimProcessor implements AbstractCheck {
     }
 
     private boolean recordFlag(@NotNull BinaryVerbose verbose) {
-        if (player.disableGrim || (this.isExperimental() && !player.isExperimentalChecks()) || exemptPermission)
+        if (player.checksDisabled() || (this.isExperimental() && !player.isExperimentalChecks()) || exemptPermission)
             return false; // Avoid calling event if disabled
 
         Supplier<String> rendered = verbose.rendered();

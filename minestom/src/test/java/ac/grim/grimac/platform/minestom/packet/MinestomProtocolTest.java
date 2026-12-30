@@ -80,6 +80,7 @@ class MinestomProtocolTest {
     void connect() {
         socket = mock(PlayerSocketConnection.class);
         when(socket.getProtocolVersion()).thenReturn(MinecraftServer.PROTOCOL_VERSION);
+        when(socket.clientProtocol()).thenReturn(MinecraftServer.PROTOCOL_VERSION);
         when(socket.getServerState())
                 .thenReturn(net.minestom.server.network.ConnectionState.PLAY);
         player = mock(GrimPlayer.class);
@@ -93,6 +94,14 @@ class MinestomProtocolTest {
     void recognizesTheProtocol() {
         assertEquals(ServerVersion.V_26_4_1, api.getServerManager().getVersion());
         assertEquals(ClientVersion.V_26_4_1, connection.user.getClientVersion());
+    }
+
+    @Test
+    void translatedPlayersKeepNativePacketDecodingAndLegacySimulation() {
+        when(socket.clientProtocol()).thenReturn(47);
+        var local = new NativeMinestomConnection(api, socket, player);
+        assertEquals(47, local.user.getClientVersion().getProtocolVersion());
+        assertEquals(MinecraftServer.PROTOCOL_VERSION, local.user.getPacketVersion().getProtocolVersion());
     }
 
     @Test
@@ -271,6 +280,7 @@ class MinestomProtocolTest {
     void translatedClientsReachClientListenersInTheirOwnProtocol() {
         socket = mock(PlayerSocketConnection.class, withSettings().extraInterfaces(PacketTransport.class));
         when(socket.getProtocolVersion()).thenReturn(ClientVersion.V_1_21_4.getProtocolVersion());
+        when(socket.clientProtocol()).thenReturn(ClientVersion.V_1_21_4.getProtocolVersion());
         when(socket.getClientState())
                 .thenReturn(net.minestom.server.network.ConnectionState.PLAY);
         when(socket.getServerState())

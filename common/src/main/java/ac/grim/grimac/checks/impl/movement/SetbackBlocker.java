@@ -14,7 +14,7 @@ public class SetbackBlocker extends GrimProcessor implements PacketReceiveListen
     }
 
     public void onPacketReceive(final PacketReceiveEvent event) {
-        if (player.disableGrim)
+        if (player.checksDisabled())
             return; // Let's avoid letting people disable grim with grim.nomodifypackets
 
         if (event.getPacketType() == PacketType.Play.Client.INTERACT_ENTITY

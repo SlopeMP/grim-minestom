@@ -87,7 +87,7 @@ public class MovementCheckRunner extends GrimProcessor {
         check(data);
         long length = System.nanoTime() - start;
 
-        if (!player.disableGrim) {
+        if (!player.checksDisabled()) {
             predictionNanos = (predictionNanos * 499 / 500d) + (length / 500d);
             longPredictionNanos = (longPredictionNanos * 19999 / 20000d) + (length / 20000d);
         }
@@ -289,7 +289,6 @@ public class MovementCheckRunner extends GrimProcessor {
         if (player.isInBed) return;
 
         if (!player.inVehicle()) {
-            player.speed = player.compensatedEntities.self.getAttributeValue(Attributes.MOVEMENT_SPEED);
             if (player.hasGravity != player.playerEntityHasGravity) {
                 player.pointThreeEstimator.updatePlayerGravity();
             }
@@ -354,9 +353,7 @@ public class MovementCheckRunner extends GrimProcessor {
         // This isn't the final velocity of the player in the tick, only the one applied to the player
         player.actualMovement = new Vector3dm(player.x - player.lastX, player.y - player.lastY, player.z - player.lastZ);
 
-        if (player.isSprinting != player.lastSprinting) {
-            player.compensatedEntities.hasSprintingAttributeEnabled = player.isSprinting;
-        }
+        player.compensatedEntities.tickSprintingAttribute();
 
         player.lastJumping = player.isJumping;
         player.isJumping = player.packetStateData.knownInput.jump();
@@ -399,18 +396,13 @@ public class MovementCheckRunner extends GrimProcessor {
             }
         }
 
-        // Multiplying by 1.3 or 1.3f results in precision loss, you must multiply by 0.3
         // The player updates their attribute if it doesn't match the last value
         // This last value can be changed by the server, however.
         //
         // Sprinting status itself does not desync, only the attribute as mojang forgot that the server
         // can change the attribute
         if (!player.inVehicle()) {
-            double movementSpeed = player.speed;
-            if (player.compensatedEntities.hasSprintingAttributeEnabled) {
-                movementSpeed += movementSpeed * 0.3F;
-            }
-            player.speed = (float) movementSpeed;
+            player.speed = player.compensatedEntities.getPlayerSpeed(player.compensatedEntities.hasSprintingAttributeEnabled);
         }
 
         boolean clientClaimsRiptide = player.packetStateData.tryingToRiptide;
@@ -544,7 +536,7 @@ public class MovementCheckRunner extends GrimProcessor {
             // Dead players can't cheat, if you find a way how they could, open an issue
             player.predictedVelocity = new VectorData(new Vector3dm(), VectorData.VectorType.Dead);
             player.clientVelocity = new Vector3dm();
-        } else if (player.disableGrim || (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR) || player.isFlying || (player.isExemptElytra() && player.isGliding)) {
+        } else if (player.checksDisabled() || (PacketEvents.getAPI().getServerManager().getVersion().isNewerThanOrEquals(ServerVersion.V_1_8) && player.gamemode == GameMode.SPECTATOR) || player.isFlying || (player.isExemptElytra() && player.isGliding)) {
             // We could technically check spectator but what's the point...
             // Added complexity to analyze a gamemode used mainly by moderators
             //
@@ -709,7 +701,8 @@ public class MovementCheckRunner extends GrimProcessor {
             player.isSneaking = oldSneaking;
         }
 
-        player.riptideSpinAttackTicks--;
+        // Has to stop somewhere, it is a byte and would be positive again after 128 ticks
+        if (player.riptideSpinAttackTicks >= 0) player.riptideSpinAttackTicks--;
         if (player.predictedVelocity.isTrident())
             player.riptideSpinAttackTicks = 20;
 
