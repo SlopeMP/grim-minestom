@@ -12,6 +12,9 @@ import com.github.retrooper.packetevents.util.Vector3d;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.legacy.LegacyComponentSerializer;
 import net.minestom.server.entity.Player;
+import net.minestom.server.event.EventListener;
+import net.minestom.server.event.player.PlayerSpawnEvent;
+import net.minestom.server.network.ConnectionState;
 import net.minestom.server.network.packet.server.common.PluginMessagePacket;
 
 final class MinestomPlayer extends MinestomEntity implements PlatformPlayer {
@@ -47,11 +50,24 @@ final class MinestomPlayer extends MinestomEntity implements PlatformPlayer {
     }
 
     public void sendMessage(String message) {
-        player.sendMessage(LegacyComponentSerializer.legacySection().deserialize(message));
+        sendMessage(LegacyComponentSerializer.legacySection().deserialize(message));
     }
 
     public void sendMessage(Component message) {
-        player.sendMessage(message);
+        sendSafeMessage(player, message);
+    }
+
+    static void sendSafeMessage(Player player, Component message) {
+        if (player.getPlayerConnection().getServerState() == ConnectionState.PLAY) {
+            player.sendMessage(message);
+            return;
+        }
+        player.eventNode()
+                .addListener(
+                        EventListener.builder(PlayerSpawnEvent.class)
+                                .expireCount(1)
+                                .handler(event -> event.getPlayer().sendMessage(message))
+                                .build());
     }
 
     public void updateInventory() {

@@ -27,11 +27,15 @@ final class MinestomSenders extends SenderFactory<CommandSender> {
     }
 
     protected void sendMessage(CommandSender sender, String message) {
-        sender.sendMessage(LegacyComponentSerializer.legacySection().deserialize(message));
+        sendMessage(sender, LegacyComponentSerializer.legacySection().deserialize(message));
     }
 
     protected void sendMessage(CommandSender sender, Component message) {
-        sender.sendMessage(message);
+        if (sender instanceof Player player) {
+            MinestomPlayer.sendSafeMessage(player, message);
+        } else {
+            sender.sendMessage(message);
+        }
     }
 
     protected boolean hasPermission(CommandSender sender, String permission) {

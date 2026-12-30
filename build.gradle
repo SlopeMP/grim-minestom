@@ -30,7 +30,7 @@ dependencies {
     compileOnly 'com.viaversion:viaversion:5.9.0'
     compileOnly 'com.viaversion:viabackwards:5.9.0'
     api 'io.netty:netty-transport:4.2.22.Final'
-    compileOnly 'net.luckperms:api:5.5'
+    compileOnly project(':luckperms')
 }
 processResources {
     filesMatching('grimac.properties') {
